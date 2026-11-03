@@ -1,0 +1,4 @@
+interface:
+  display_name: "NotebookLM 專案記憶"
+  short_description: "保存專案脈絡、決策與交接摘要，讓新 session 與不同模型接手"
+  default_prompt: "使用 $notebooklm-project-memory 讀取這個專案的既有記憶，核對 Git 現況並整理接手摘要。"

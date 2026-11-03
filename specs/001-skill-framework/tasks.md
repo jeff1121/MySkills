@@ -1,5 +1,7 @@
 # Tasks: K8S-Installer Skill
 
+> 歷史文件：此文件保留 2026-01 初期設計／實作紀錄，不代表目前目錄、CLI 或驗收狀態。請先讀 [歷史規格說明](README.md)，再參照目前各 skill 的 SKILL.md。
+
 **Input**: Design documents from `/specs/001-skill-framework/`
 **Prerequisites**: plan.md ✅, spec.md ✅, research.md ✅, data-model.md ✅, contracts/ ✅
 

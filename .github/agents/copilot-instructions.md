@@ -1,29 +1,42 @@
 # MySkills Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2026-01-04
+Last reconciled with the repository: 2026-11-04.
 
-## Active Technologies
+## Project structure
 
-- Python 3.11+ + paramiko (SSH)、PyYAML (設定檔)、click (CLI) (001-skill-framework)
-
-## Project Structure
+This repository is a collection of independently installed skills, not one service with a root `src/` directory.
 
 ```text
-src/
-tests/
+skills/<name>/SKILL.md
+skills/<name>/scripts/
+skills/<name>/references/
+skills/<name>/assets/              # when needed
+.github/                          # agent definitions, prompts, CI
+.specify/ and specs/               # governance and historical specifications
+docs/                             # handoff, review, deployment examples
+.project-memory/config.json       # notebook binding only; generated memory stays local
 ```
 
-## Commands
+Read [the handoff](../../docs/HANDOFF.md) and [root Agent guidance](../../AGENTS.md) before resuming work. The 001 specification records an earlier framework design; current behavior is defined by the individual SKILL.md and scripts.
 
-cd src [ONLY COMMANDS FOR ACTIVE TECHNOLOGIES][ONLY COMMANDS FOR ACTIVE TECHNOLOGIES] pytest [ONLY COMMANDS FOR ACTIVE TECHNOLOGIES][ONLY COMMANDS FOR ACTIVE TECHNOLOGIES] ruff check .
+## Active technologies and commands
 
-## Code Style
+Python 3.11+ is the root target. Individual skills use their own dependencies, including SSH clients, API/MCP clients, document libraries, shell scripts and JavaScript. There are no cross-skill imports.
 
-Python 3.11+: Follow standard conventions
+Run from the repository root:
 
-## Recent Changes
+```bash
+python -m pytest skills/notebooklm-project-memory/scripts/tests -q
+ruff check skills/notebooklm-project-memory/scripts
+ruff format --check skills/notebooklm-project-memory/scripts
+make validate
+```
 
-- 001-skill-framework: Added Python 3.11+ + paramiko (SSH)、PyYAML (設定檔)、click (CLI)
+Install the target skill's requirements and the development tools in an isolated environment first. Root `make test` currently has package-name collection conflicts, and full-repo lint/format has pre-existing failures. Do not report those as passing when only the new skill passes. See docs/codebase-review-2026-11-02.md for evidence and remaining issues.
+
+## Current delivery
+
+NotebookLM project memory is v0.3.1: historical baselines, incremental checkpoints, explicit notebook/account binding, first-login setup and verified source readback. The 107 offline tests pass, and MySkills has completed live initialization and a fresh-process recall. Reuse the committed notebook binding; authentication stays outside this repository.
 
 <!-- MANUAL ADDITIONS START -->
 
@@ -89,7 +102,7 @@ class ExecutionResult:
 
 ### Retry Logic
 
-For network operations (SSH, API calls), implement retry with exponential backoff:
+Use bounded exponential backoff for safe reads or operations known to be idempotent. Do not blindly retry creates/uploads after an ambiguous result; reconcile remote identity first, as the NotebookLM pending journal does. For retry-safe operations:
 
 ```python
 import time

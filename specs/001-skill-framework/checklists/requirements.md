@@ -1,5 +1,7 @@
 # Specification Quality Checklist: AI Agent Skills 框架
 
+> 歷史文件：此文件保留 2026-01 初期設計／實作紀錄，不代表目前目錄、CLI 或驗收狀態。請先讀 [歷史規格說明](../README.md)，再參照目前各 skill 的 SKILL.md。
+
 **Purpose**: 驗證規格完整性與品質，確保可進入規劃階段
 **Created**: 2026-01-04
 **Feature**: [spec.md](../spec.md)
