@@ -1,18 +1,14 @@
 """
 SSH client wrapper for remote command execution.
 """
-import socket
-from typing import Optional, Tuple
 
-from paramiko import SSHClient, AutoAddPolicy
+from models import ConnectionInfo
+from paramiko import AutoAddPolicy, SSHClient
 from paramiko.ssh_exception import (
     AuthenticationException,
     NoValidConnectionsError,
     SSHException,
 )
-
-from models import ConnectionInfo
-
 
 SSH_TIMEOUT = 30
 BANNER_TIMEOUT = 30
@@ -32,7 +28,7 @@ class ElkSSHClient:
 
     def __init__(self, connection: ConnectionInfo):
         self.connection = connection
-        self._client: Optional[SSHClient] = None
+        self._client: SSHClient | None = None
 
     def connect(self) -> None:
         try:
@@ -48,17 +44,11 @@ class ElkSSHClient:
                 auth_timeout=AUTH_TIMEOUT,
             )
         except AuthenticationException as exc:
-            raise SSHConnectionError(
-                f"Authentication failed for {self.connection}"
-            ) from exc
+            raise SSHConnectionError(f"Authentication failed for {self.connection}") from exc
         except NoValidConnectionsError as exc:
-            raise SSHConnectionError(
-                f"Unable to connect to {self.connection}"
-            ) from exc
-        except socket.timeout as exc:
-            raise SSHConnectionError(
-                f"Connection timed out for {self.connection}"
-            ) from exc
+            raise SSHConnectionError(f"Unable to connect to {self.connection}") from exc
+        except TimeoutError as exc:
+            raise SSHConnectionError(f"Connection timed out for {self.connection}") from exc
         except SSHException as exc:
             raise SSHConnectionError(f"SSH error: {exc}") from exc
 
@@ -67,7 +57,7 @@ class ElkSSHClient:
             self._client.close()
             self._client = None
 
-    def execute(self, command: str) -> Tuple[str, str, int]:
+    def execute(self, command: str) -> tuple[str, str, int]:
         if not self._client:
             raise SSHConnectionError("SSH session not connected")
 
@@ -80,14 +70,12 @@ class ElkSSHClient:
             stdout_str = stdout.read().decode("utf-8")
             stderr_str = stderr.read().decode("utf-8")
             return stdout_str, stderr_str, exit_code
-        except socket.timeout as exc:
-            raise SSHCommandError(
-                f"Command timed out: {command[:60]}"
-            ) from exc
+        except TimeoutError as exc:
+            raise SSHCommandError(f"Command timed out: {command[:60]}") from exc
         except SSHException as exc:
             raise SSHCommandError(f"SSH command error: {exc}") from exc
 
-    def execute_script(self, script: str, use_sudo: bool = False) -> Tuple[str, str, int]:
+    def execute_script(self, script: str, use_sudo: bool = False) -> tuple[str, str, int]:
         escaped_script = script.replace("'", "'\"'\"'")
         sudo_prefix = "sudo -n " if use_sudo else ""
         command = f"{sudo_prefix}bash -c '{escaped_script}'"

@@ -10,8 +10,8 @@
 ## 專案規範與驗證
 
 - 每個 skill 必須可獨立安裝，禁止跨 skill imports。遵循 `.github/agents/copilot-instructions.md` 的風格指南及 `.specify/memory/constitution.md`。
-- 優先驗證受影響 skill；既有全 repo lint、format、pytest collection 問題見 review 報告，不可把局部通過寫成全 repo 通過。
-- `specs/001-skill-framework/` 是早期歷史設計，不代表目前 CLI 或目錄。實際入口為各 `skills/<name>/SKILL.md`。
+- 優先驗證受影響 skill；提交前執行 make check 與 make test，不可把局部通過寫成全 repo 通過。
+- Git 歷史中的 `specs/001-skill-framework/` 是早期設計，不代表目前 CLI 或目錄。實際入口為各 `skills/<name>/SKILL.md`。
 - `.project-memory/` 只追蹤 `config.json`。不要提交 Credential、history、checkpoint、receipt、debug 或 recall 執行產物；需要長期可讀的專案現況寫入 `docs/HANDOFF.md`。
 - Repo 是 skill 的開發來源；同步已安裝副本前檢查是否有差異，保留需保護的本機改動。
 

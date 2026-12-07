@@ -4,9 +4,8 @@ import argparse
 import os
 import sys
 
+from common import add_common_args, logger, setup_logging, validate_file_exists
 from pdf2image import convert_from_path
-
-from common import setup_logging, validate_file_exists, add_common_args, logger
 
 
 def convert(pdf_path: str, output_dir: str, max_dim: int = 1000) -> None:
@@ -25,7 +24,7 @@ def convert(pdf_path: str, output_dir: str, max_dim: int = 1000) -> None:
             new_height = int(height * scale_factor)
             image = image.resize((new_width, new_height))
 
-        image_path = os.path.join(output_dir, f"page_{i+1}.png")
+        image_path = os.path.join(output_dir, f"page_{i + 1}.png")
         image.save(image_path)
         logger.info("已儲存第 %d 頁: %s (尺寸: %s)", i + 1, image_path, image.size)
 
@@ -38,8 +37,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("input_pdf", help="輸入的 PDF 檔案路徑")
     parser.add_argument("output_dir", help="輸出 PNG 圖片的目錄")
-    parser.add_argument("--max-dim", type=int, default=1000,
-                        help="圖片最大寬/高像素（預設: 1000）")
+    parser.add_argument("--max-dim", type=int, default=1000, help="圖片最大寬/高像素（預設: 1000）")
     add_common_args(parser)
     args = parser.parse_args()
     setup_logging(args.verbose)

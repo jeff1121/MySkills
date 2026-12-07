@@ -74,7 +74,8 @@ async def stock_search(keyword: str) -> dict[str, Any]:
 
     # 過濾符合條件的股票
     matches = [
-        r for r in records
+        r
+        for r in records
         if keyword_lower in str(r.get("stock_id", "")).lower()
         or keyword_lower in str(r.get("stock_name", "")).lower()
         or keyword_lower in str(r.get("industry_category", "")).lower()

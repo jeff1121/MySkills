@@ -1,10 +1,10 @@
 # MySkills 交接與專案現況
 
-最後核對：2026-11-04。這是目前交接入口；精確提交狀態以 `git log -1`、`git status` 及遠端分支為準。2026-11-02 的 review 與開發階段記錄見 [完整報告](codebase-review-2026-11-02.md)。
+最後核對：2026-12-07。這是目前交接入口；精確提交狀態以 `git log -1`、`git status` 及遠端分支為準。2026-11-02 的 review 與開發階段記錄見 [完整報告](codebase-review-2026-11-02.md)。
 
 ## 已完成的交付
 
-- 專案是 12 個可獨立安裝的 skills 集合，不是根目錄 `src/` 的單一服務；入口與版本見 [README](../README.md)。
+- 專案是 14 個可獨立安裝的 skills 集合，不是根目錄 `src/` 的單一服務；入口與版本見 [README](../README.md)。
 - 新增 `notebooklm-project-memory` v0.3.1，含首次登入、固定 Credential profile、history／baseline、checkpoint／sync／recall，以及分開檢查記憶新舊和上傳收據的 status。
 - 既有專案可從 Git 與文件證據建立初始記憶，保留 shallow／截斷／未知發布紀錄等缺口。後續以 parent checkpoint 接續，不覆寫歷史。
 - 首次 live 測試發現 Markdown 轉純文字造成比對誤判，已修正為保留全文的受控格式轉換驗證。數值、否定詞、尾段、標點或 checkpoint ID 缺失仍拒絕；無法核對連結／圖片目標時不假報成功。
@@ -35,7 +35,15 @@ python3 skills/notebooklm-project-memory/scripts/setup_auth.py --check
 
 `.project-memory/` 僅將 config 納入 Git；history、摘要、checkpoint、receipt、verification 與 debug 保留本機。不要提交 Credential、瀏覽器 profile 或完整雲端讀回快取。
 
-## 驗證狀態
+## 2026-12-07 整合
+
+- 收錄兩個繁體中文架構 Skill 和 ui-ux-pro-max。PAN-OS Skill 與早期 001 規格已自目前目錄移除，歷史版本可從 Git 查閱。
+- CI 的測試、結構檢查及 lint 可獨立執行並回傳失敗。FinMind 測試的套件名稱衝突已修正。
+- UI/UX Skill 的指令改以實際安裝目錄定位。資料維護與測試工具取自 nextlevelbuilder/ui-ux-pro-max-skill 的 10228aa6，隨 Skill 附上 MIT 授權。
+- 本機 Python 3.11 驗證：363 項測試全部通過，14 個 Skill 結構通過，114 個 Python 檔通過 Ruff。UI/UX 搜尋評估的新舊逐案輸出相同，原有門檻通過。
+- 驗證方式：安裝 README 所列測試依賴後執行 `make check` 與 `make test`。這些檢查涵蓋本機腳本與離線測試；實際基礎設施部署另行驗證。
+
+## 歷史驗證狀態
 
 2026-11-04 獨立重跑結果：
 
@@ -54,7 +62,7 @@ python3 skills/notebooklm-project-memory/scripts/setup_auth.py --check
 
 本次未重新連線或部署 Cisco、K8s、ELK、PAN-OS 等真實設備／正式環境，也未重做其他資料服務或文件流程的端到端測試。
 
-## 已知限制與下一步
+## 2026-11-04 的限制與後續工作（歷史紀錄）
 
 1. 先修 CI 失敗傳遞及測試 namespace 衝突，恢復可靠的全 repo 驗證；不要為了變綠而吞錯或跳過失敗。
 2. 依 review 優先處理影片清理誤刪、K8s 失敗誤報及輸入驗證、VirusTotal 報告轉義與逾時誤判、PAN-OS 解析與備份路徑等既有程式缺陷。這些尚未在此次交付中修正。

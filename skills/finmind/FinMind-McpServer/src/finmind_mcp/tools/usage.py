@@ -18,9 +18,7 @@ async def check_usage() -> dict[str, Any]:
     settings = get_settings()
 
     if not settings.validate_token():
-        raise AuthenticationError(
-            "未設定 FINMIND_TOKEN。請先設定 API Token 才能查詢使用量。"
-        )
+        raise AuthenticationError("未設定 FINMIND_TOKEN。請先設定 API Token 才能查詢使用量。")
 
     async with FinMindClient(settings) as client:
         raw = await client.check_usage()

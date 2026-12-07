@@ -2,12 +2,11 @@
 """
 ELK-Installer CLI.
 """
+
 import json
 import sys
-from typing import Optional
 
 import click
-
 from installer import run_installation
 from models import ConnectionInfo, InstallOptions
 
@@ -68,7 +67,7 @@ def install(
     kibana_host: str,
     kibana_port: int,
     logstash_port: int,
-    fleet_server_host: Optional[str],
+    fleet_server_host: str | None,
     fleet_server_port: int,
     heap_size: str,
     open_firewall: bool,
@@ -115,10 +114,9 @@ def install(
         _show_dry_run(options, json_output)
         sys.exit(0)
 
-    if not yes and not json_output:
-        if not _confirm_options(options):
-            click.echo("Installation cancelled")
-            sys.exit(0)
+    if not yes and not json_output and not _confirm_options(options):
+        click.echo("Installation cancelled")
+        sys.exit(0)
 
     result = run_installation(options, verbose)
     _output_result(result, json_output)
@@ -169,7 +167,7 @@ def _output_result(result, json_output: bool) -> None:
         _output_error(result.message, result.error, json_output=False)
 
 
-def _output_error(message: str, error: Optional[str], json_output: bool) -> None:
+def _output_error(message: str, error: str | None, json_output: bool) -> None:
     if json_output:
         payload = {"success": False, "message": message}
         if error:

@@ -1,13 +1,14 @@
 """
 Data models for the ELK installer.
 """
+
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
 class ConnectionInfo:
     """SSH connection details for the target host."""
+
     host: str
     user: str
     password: str
@@ -32,6 +33,7 @@ class ConnectionInfo:
 @dataclass
 class InstallOptions:
     """Installer options for the Elastic Stack."""
+
     connection: ConnectionInfo
     elastic_major: str = "8"
     cluster_name: str = "elk-cluster"
@@ -45,8 +47,8 @@ class InstallOptions:
     fleet_server_port: int = 8220
     heap_size: str = "2g"
     open_firewall: bool = False
-    seed_hosts: Optional[list[str]] = None
-    initial_masters: Optional[list[str]] = None
+    seed_hosts: list[str] | None = None
+    initial_masters: list[str] | None = None
     skip_tests: bool = False
     wait_seconds: int = 180
 
@@ -79,14 +81,15 @@ class InstallOptions:
 @dataclass
 class InstallResult:
     """Result of a remote installation run."""
+
     success: bool
     message: str
-    elastic_password: Optional[str] = None
-    elasticsearch_url: Optional[str] = None
-    kibana_url: Optional[str] = None
-    fleet_server_url: Optional[str] = None
-    os_family: Optional[str] = None
-    error: Optional[str] = None
+    elastic_password: str | None = None
+    elasticsearch_url: str | None = None
+    kibana_url: str | None = None
+    fleet_server_url: str | None = None
+    os_family: str | None = None
+    error: str | None = None
 
     def to_dict(self) -> dict:
         result = {

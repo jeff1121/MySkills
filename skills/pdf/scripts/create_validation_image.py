@@ -7,12 +7,17 @@
 import argparse
 import sys
 
-from PIL import Image, ImageDraw
-
 from common import (
-    setup_logging, validate_file_exists, validate_output_path,
-    load_json, validate_fields_json, add_common_args, add_force_arg, logger,
+    add_common_args,
+    add_force_arg,
+    load_json,
+    logger,
+    setup_logging,
+    validate_fields_json,
+    validate_file_exists,
+    validate_output_path,
 )
+from PIL import Image, ImageDraw
 
 
 def create_validation_image(
@@ -42,9 +47,7 @@ def create_validation_image(
             num_boxes += 2
 
     img.save(output_path)
-    logger.info(
-        "已建立驗證圖片: %s（共 %d 個 bounding box）", output_path, num_boxes
-    )
+    logger.info("已建立驗證圖片: %s（共 %d 個 bounding box）", output_path, num_boxes)
 
 
 if __name__ == "__main__":
@@ -62,8 +65,11 @@ if __name__ == "__main__":
 
     try:
         create_validation_image(
-            args.page_number, args.fields_json,
-            args.input_image, args.output_image, args.force,
+            args.page_number,
+            args.fields_json,
+            args.input_image,
+            args.output_image,
+            args.force,
         )
     except (FileNotFoundError, FileExistsError, ValueError) as e:
         logger.error(str(e))

@@ -11,7 +11,7 @@ def get_kubeadm_init_script(
 ) -> str:
     """
     取得初始化 Control Plane 的腳本
-    
+
     Args:
         pod_network_cidr: Pod 網路 CIDR
         control_plane_endpoint: Control Plane Endpoint
@@ -65,7 +65,7 @@ echo "JOIN_CMD=${JOIN_CMD}"
 def get_master_join_script(join_command: str, certificate_key: str) -> str:
     """
     取得 Master 加入叢集的腳本
-    
+
     Args:
         join_command: kubeadm join 基礎命令
         certificate_key: Control Plane certificate key
@@ -85,7 +85,7 @@ echo "Master joined the cluster"
 def get_worker_join_script(join_command: str) -> str:
     """
     取得 Worker 加入叢集的腳本
-    
+
     Args:
         join_command: kubeadm join 命令
     """

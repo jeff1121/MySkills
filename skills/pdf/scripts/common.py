@@ -11,7 +11,6 @@ import os
 import sys
 from typing import Any
 
-
 # 欄位數量上限，防止 O(N²) 碰撞檢測造成效能問題
 MAX_FORM_FIELDS = 500
 
@@ -58,9 +57,7 @@ def validate_output_path(path: str, force: bool = False) -> str:
     """
     real_path = os.path.realpath(path)
     if os.path.exists(real_path) and not force:
-        raise FileExistsError(
-            f"輸出檔案已存在: {path}（使用 --force 允許覆寫）"
-        )
+        raise FileExistsError(f"輸出檔案已存在: {path}（使用 --force 允許覆寫）")
     # 確保輸出目錄存在
     output_dir = os.path.dirname(real_path)
     if output_dir:
@@ -80,7 +77,7 @@ def load_json(path: str, label: str = "JSON 檔案") -> Any:
         json.JSONDecodeError: JSON 格式錯誤。
     """
     real_path = validate_file_exists(path, label)
-    with open(real_path, "r", encoding="utf-8") as f:
+    with open(real_path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -98,9 +95,7 @@ def validate_fields_json(data: dict) -> None:
     if "form_fields" not in data or not isinstance(data["form_fields"], list):
         raise ValueError("fields.json 缺少 'form_fields' 陣列")
     if len(data["form_fields"]) > MAX_FORM_FIELDS:
-        raise ValueError(
-            f"form_fields 數量 ({len(data['form_fields'])}) 超過上限 ({MAX_FORM_FIELDS})"
-        )
+        raise ValueError(f"form_fields 數量 ({len(data['form_fields'])}) 超過上限 ({MAX_FORM_FIELDS})")
     for i, page in enumerate(data["pages"]):
         for key in ("page_number", "image_width", "image_height"):
             if key not in page:
@@ -128,7 +123,8 @@ def validate_field_values_json(data: list) -> None:
 def add_common_args(parser: argparse.ArgumentParser) -> None:
     """加入所有腳本共用的 CLI 參數（--verbose）。"""
     parser.add_argument(
-        "--verbose", "-v",
+        "--verbose",
+        "-v",
         action="store_true",
         help="顯示詳細日誌輸出",
     )
@@ -137,7 +133,8 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
 def add_force_arg(parser: argparse.ArgumentParser) -> None:
     """加入 --force 參數，允許覆寫已存在的輸出檔案。"""
     parser.add_argument(
-        "--force", "-f",
+        "--force",
+        "-f",
         action="store_true",
         help="允許覆寫已存在的輸出檔案",
     )

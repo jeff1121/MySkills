@@ -1,10 +1,11 @@
 """
 Cisco 設備指令執行編排邏輯。
 """
-from models import ConnectionInfo, CommandResult, ExecutionResult
-from ssh_client import CiscoSSHClient, CiscoSSHConnectionError
-from formatter import format_output
+
 from commands import get_platform_module
+from formatter import format_output
+from models import CommandResult, ConnectionInfo, ExecutionResult
+from ssh_client import CiscoSSHClient, CiscoSSHConnectionError
 
 __version__ = "0.1.0"
 
@@ -28,9 +29,7 @@ def run_query(connection: ConnectionInfo, intent: str) -> ExecutionResult:
             for cmd in commands:
                 result = client.execute_show(cmd)
                 if result.success:
-                    result.formatted_output = format_output(
-                        result.output, cmd
-                    )
+                    result.formatted_output = format_output(result.output, cmd)
                 results.append(result)
 
             all_success = all(r.success for r in results)
@@ -47,9 +46,7 @@ def run_query(connection: ConnectionInfo, intent: str) -> ExecutionResult:
         )
 
 
-def run_config(
-    connection: ConnectionInfo, intent: str, params: dict
-) -> ExecutionResult:
+def run_config(connection: ConnectionInfo, intent: str, params: dict) -> ExecutionResult:
     """設定流程：連線 → 偵測平台 → 產生 config 指令 → 執行 → 驗證 → 回傳。"""
     errors = connection.validate()
     if errors:
@@ -66,9 +63,7 @@ def run_config(
 
             config_result = client.execute_config(commands)
             if config_result.success:
-                config_result.formatted_output = format_output(
-                    config_result.output, "configure"
-                )
+                config_result.formatted_output = format_output(config_result.output, "configure")
 
             return ExecutionResult(
                 success=config_result.success,

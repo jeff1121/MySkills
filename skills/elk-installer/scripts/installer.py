@@ -1,18 +1,19 @@
 """
 Remote installer for the Elastic Stack.
 """
+
 from dataclasses import dataclass
-from typing import Optional
 
 from commands import (
+    _parse_version_major,
     build_elasticsearch_config_script,
     build_elasticsearch_password_script,
     build_elasticsearch_test_script,
+    build_firewall_script,
     build_fleet_server_install_script,
     build_fleet_server_test_script,
     build_fleet_service_token_script,
     build_fleet_setup_script,
-    build_firewall_script,
     build_install_packages_script,
     build_jvm_options_script,
     build_kibana_ca_script,
@@ -31,7 +32,6 @@ from commands import (
     build_update_script,
     build_wait_for_service_script,
     detect_os_family,
-    _parse_version_major,
 )
 from models import InstallOptions, InstallResult
 from ssh_client import ElkSSHClient, SSHCommandError, SSHConnectionError
@@ -43,12 +43,12 @@ class InstallerError(Exception):
 
 @dataclass
 class _InstallContext:
-    os_family: Optional[str] = None
+    os_family: str | None = None
     use_sudo: bool = False
-    elastic_password: Optional[str] = None
-    kibana_service_token: Optional[str] = None
-    fleet_policy_id: Optional[str] = None
-    fleet_service_token: Optional[str] = None
+    elastic_password: str | None = None
+    kibana_service_token: str | None = None
+    fleet_policy_id: str | None = None
+    fleet_service_token: str | None = None
 
 
 def run_installation(options: InstallOptions, verbose: bool = False) -> InstallResult:
@@ -129,9 +129,7 @@ class ElkInstaller:
 
             self.context.elastic_password = self._reset_elasticsearch_password()
             if _parse_version_major(self.options.elastic_major) >= 8:
-                self.context.kibana_service_token = (
-                    self._create_kibana_service_token()
-                )
+                self.context.kibana_service_token = self._create_kibana_service_token()
 
             self._run_step(
                 "Configure Kibana CA",
@@ -252,9 +250,7 @@ class ElkInstaller:
         if sudo_exit == 0:
             return True
 
-        raise InstallerError(
-            "Root or passwordless sudo is required on the target host"
-        )
+        raise InstallerError("Root or passwordless sudo is required on the target host")
 
     def _detect_os_family(self) -> str:
         stdout, _, exit_code = self.client.execute("cat /etc/os-release")
@@ -276,9 +272,7 @@ class ElkInstaller:
             use_sudo=self.context.use_sudo,
         )
         if exit_code != 0:
-            raise InstallerError(
-                f"Failed to reset elastic password: {stderr.strip()}"
-            )
+            raise InstallerError(f"Failed to reset elastic password: {stderr.strip()}")
         password = _parse_password(stdout)
         if not password:
             raise InstallerError("Unable to parse elastic password output")
@@ -298,9 +292,7 @@ chmod 660 /etc/elasticsearch/service_tokens"""
         )
         if exit_code != 0:
             error = stderr.strip() or stdout.strip()
-            raise InstallerError(
-                f"Failed to create Kibana service token: {error}"
-            )
+            raise InstallerError(f"Failed to create Kibana service token: {error}")
         token = _parse_service_token(stdout)
         if not token:
             raise InstallerError("Unable to parse Kibana service token output")
@@ -333,9 +325,7 @@ chmod 660 /etc/elasticsearch/service_tokens"""
         )
         if exit_code != 0:
             error = stderr.strip() or stdout.strip()
-            raise InstallerError(
-                f"Failed to create Fleet service token: {error}"
-            )
+            raise InstallerError(f"Failed to create Fleet service token: {error}")
         token = _parse_service_token(stdout)
         if not token:
             raise InstallerError("Unable to parse Fleet service token output")
@@ -405,13 +395,10 @@ chmod 660 /etc/elasticsearch/service_tokens"""
         return f"http://{self.options.connection.host}:{self.options.kibana_port}"
 
     def _fleet_server_url(self) -> str:
-        return (
-            f"https://{self.options.fleet_server_host}:"
-            f"{self.options.fleet_server_port}"
-        )
+        return f"https://{self.options.fleet_server_host}:{self.options.fleet_server_port}"
 
 
-def _parse_os_release(content: str) -> tuple[Optional[str], Optional[str]]:
+def _parse_os_release(content: str) -> tuple[str | None, str | None]:
     os_id = None
     version_id = None
     for line in content.splitlines():
@@ -422,21 +409,21 @@ def _parse_os_release(content: str) -> tuple[Optional[str], Optional[str]]:
     return os_id, version_id
 
 
-def _parse_password(output: str) -> Optional[str]:
+def _parse_password(output: str) -> str | None:
     for line in output.splitlines():
         if "New value:" in line:
             return line.split("New value:", 1)[1].strip()
     return None
 
 
-def _parse_service_token(output: str) -> Optional[str]:
+def _parse_service_token(output: str) -> str | None:
     for line in output.splitlines():
         if "SERVICE_TOKEN" in line and "=" in line:
             return line.split("=", 1)[1].strip()
     return None
 
 
-def _parse_output_value(output: str) -> Optional[str]:
+def _parse_output_value(output: str) -> str | None:
     for line in output.splitlines():
         value = line.strip()
         if value:

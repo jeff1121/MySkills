@@ -210,7 +210,7 @@ def _analyze_volatility(df: pd.DataFrame, stock_id: str) -> dict[str, Any]:
 
     # 年化波動度
     if len(returns) > 1:
-        annualized_vol = float(returns.std() * (252 ** 0.5) * 100)
+        annualized_vol = float(returns.std() * (252**0.5) * 100)
         result["annualized_volatility_pct"] = round(annualized_vol, 2)
 
     # 價格振幅
@@ -327,9 +327,7 @@ def _analyze_technical(df: pd.DataFrame, stock_id: str) -> dict[str, Any]:
     return result
 
 
-async def _analyze_fundamental(
-    settings: Any, stock_id: str, start_date: str, end_date: str
-) -> dict[str, Any]:
+async def _analyze_fundamental(settings: Any, stock_id: str, start_date: str, end_date: str) -> dict[str, Any]:
     """基本面分析：PER/PBR + 月營收。"""
     result: dict[str, Any] = {
         "stock_id": stock_id,

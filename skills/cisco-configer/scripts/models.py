@@ -1,8 +1,8 @@
 """
 Cisco Configer 資料模型。
 """
+
 from dataclasses import dataclass, field
-from typing import Optional
 
 __version__ = "0.1.0"
 
@@ -14,8 +14,8 @@ class ConnectionInfo:
     host: str
     username: str
     password: str
-    device_type: Optional[str] = None
-    enable_password: Optional[str] = None
+    device_type: str | None = None
+    enable_password: str | None = None
     port: int = 22
 
     def validate(self) -> list[str]:
@@ -30,10 +30,7 @@ class ConnectionInfo:
             errors.append("port must be between 1 and 65535")
         valid_types = {"cisco_ios", "cisco_nxos", "cisco_asa", "cisco_xr"}
         if self.device_type is not None and self.device_type not in valid_types:
-            errors.append(
-                f"device_type must be one of {sorted(valid_types)}, "
-                f"got '{self.device_type}'"
-            )
+            errors.append(f"device_type must be one of {sorted(valid_types)}, got '{self.device_type}'")
         return errors
 
     def __str__(self) -> str:
@@ -48,7 +45,7 @@ class CommandResult:
     output: str
     formatted_output: str
     success: bool
-    error: Optional[str] = None
+    error: str | None = None
 
     def to_dict(self) -> dict:
         result = {
@@ -67,9 +64,9 @@ class ExecutionResult:
     """整體執行結果（可包含多條指令）。"""
 
     success: bool
-    device_info: Optional[str] = None
+    device_info: str | None = None
     results: list[CommandResult] = field(default_factory=list)
-    error: Optional[str] = None
+    error: str | None = None
 
     def to_dict(self) -> dict:
         result: dict = {

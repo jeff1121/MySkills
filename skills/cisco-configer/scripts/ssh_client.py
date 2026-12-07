@@ -1,8 +1,8 @@
 """
 Cisco 設備 SSH 連線封裝（基於 netmiko）。
 """
-from typing import Optional
 
+from models import CommandResult, ConnectionInfo
 from netmiko import ConnectHandler, SSHDetect
 from netmiko.exceptions import (
     NetmikoAuthenticationException,
@@ -10,8 +10,6 @@ from netmiko.exceptions import (
     ReadTimeout,
 )
 from paramiko.ssh_exception import SSHException
-
-from models import ConnectionInfo, CommandResult
 
 __version__ = "0.1.0"
 
@@ -34,7 +32,7 @@ class CiscoSSHClient:
     def __init__(self, connection: ConnectionInfo):
         self.connection = connection
         self._net_connect = None
-        self._detected_type: Optional[str] = None
+        self._detected_type: str | None = None
 
     def connect(self) -> None:
         device_params = {
@@ -59,10 +57,7 @@ class CiscoSSHClient:
                 detector = SSHDetect(**device_params)
                 best_match = detector.autodetect()
                 if not best_match:
-                    raise CiscoSSHConnectionError(
-                        f"無法自動偵測 {self.connection} 的設備類型，"
-                        "請手動指定 device_type"
-                    )
+                    raise CiscoSSHConnectionError(f"無法自動偵測 {self.connection} 的設備類型，請手動指定 device_type")
                 self._detected_type = best_match
                 device_params["device_type"] = best_match
                 self._net_connect = ConnectHandler(**device_params)
@@ -71,17 +66,11 @@ class CiscoSSHClient:
                 self._net_connect.enable()
 
         except NetmikoAuthenticationException as exc:
-            raise CiscoSSHConnectionError(
-                f"認證失敗：{self.connection}"
-            ) from exc
+            raise CiscoSSHConnectionError(f"認證失敗：{self.connection}") from exc
         except NetmikoTimeoutException as exc:
-            raise CiscoSSHConnectionError(
-                f"連線逾時：{self.connection}"
-            ) from exc
+            raise CiscoSSHConnectionError(f"連線逾時：{self.connection}") from exc
         except SSHException as exc:
-            raise CiscoSSHConnectionError(
-                f"SSH 錯誤：{exc}"
-            ) from exc
+            raise CiscoSSHConnectionError(f"SSH 錯誤：{exc}") from exc
 
     def disconnect(self) -> None:
         if self._net_connect:
@@ -105,7 +94,7 @@ class CiscoSSHClient:
                 formatted_output=output,
                 success=True,
             )
-        except ReadTimeout as exc:
+        except ReadTimeout:
             return CommandResult(
                 command=command,
                 output="",
@@ -140,13 +129,13 @@ class CiscoSSHClient:
                 formatted_output=full_output,
                 success=True,
             )
-        except ReadTimeout as exc:
+        except ReadTimeout:
             return CommandResult(
                 command=combined_cmd,
                 output="",
                 formatted_output="",
                 success=False,
-                error=f"設定指令逾時",
+                error="設定指令逾時",
             )
         except Exception as exc:
             return CommandResult(

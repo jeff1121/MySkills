@@ -1,6 +1,7 @@
 """
 Cisco 設備輸出排版美化。
 """
+
 import re
 
 __version__ = "0.1.0"
@@ -74,10 +75,7 @@ def format_table_output(raw: str) -> str:
         # 跳過分隔線（含空格 + 連字號/等號）
         if re.match(r"^[-=\s]+$", line.strip()):
             continue
-        if col_positions:
-            row = _split_by_positions(line, col_positions)
-        else:
-            row = line.split()
+        row = _split_by_positions(line, col_positions) if col_positions else line.split()
 
         # 偵測續行（第一欄為空表示此行是上一行的延續）
         if rows and row and not row[0] and any(c for c in row):
@@ -163,9 +161,7 @@ def format_routing_output(raw: str) -> str:
             continue
 
         # 路由條目（以協定代碼開頭，如 C、S、O、B、D 等）
-        route_match = re.match(
-            r"^([A-Z*]\S*)\s+(\S+)\s+(.*)$", stripped
-        )
+        route_match = re.match(r"^([A-Z*]\S*)\s+(\S+)\s+(.*)$", stripped)
         if route_match:
             code, network, rest = route_match.groups()
             result.append(f"  {code:<6} {network:<20} {rest}")

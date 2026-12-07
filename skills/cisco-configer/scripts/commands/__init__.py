@@ -1,6 +1,7 @@
 """
 平台指令模組工廠。
 """
+
 from types import ModuleType
 
 __version__ = "0.1.0"

@@ -5,17 +5,20 @@
 """
 
 import argparse
-import json
 import sys
 
-from pypdf import PdfReader, PdfWriter
-
-from extract_form_field_info import get_field_info
 from common import (
-    setup_logging, validate_file_exists, validate_output_path,
-    load_json, validate_field_values_json,
-    add_common_args, add_force_arg, logger,
+    add_common_args,
+    add_force_arg,
+    load_json,
+    logger,
+    setup_logging,
+    validate_field_values_json,
+    validate_file_exists,
+    validate_output_path,
 )
+from extract_form_field_info import get_field_info
+from pypdf import PdfReader, PdfWriter
 
 
 def fill_pdf_fields(input_pdf_path: str, fields_json_path: str, output_pdf_path: str, force: bool = False) -> None:
@@ -50,7 +53,9 @@ def fill_pdf_fields(input_pdf_path: str, fields_json_path: str, output_pdf_path:
             has_error = True
             logger.error(
                 "'%s' 的頁碼不正確（輸入: %s, 預期: %s）",
-                field["field_id"], field["page"], existing_field["page"],
+                field["field_id"],
+                field["page"],
+                existing_field["page"],
             )
         else:
             if "value" in field:
@@ -104,16 +109,17 @@ def _monkeypatch_pypdf_selection_list():
 
     TODO: 追蹤上游修復進度，升級後移除此 workaround。
     """
-    from pypdf.generic import DictionaryObject
     from pypdf.constants import FieldDictionaryAttributes
+    from pypdf.generic import DictionaryObject
 
     original_get_inherited = DictionaryObject.get_inherited
 
     def patched_get_inherited(self, key: str, default=None):
         result = original_get_inherited(self, key, default)
-        if key == FieldDictionaryAttributes.Opt:
-            if isinstance(result, list) and all(isinstance(v, list) and len(v) == 2 for v in result):
-                result = [r[0] for r in result]
+        if (key == FieldDictionaryAttributes.Opt) and (
+            isinstance(result, list) and all(isinstance(v, list) and len(v) == 2 for v in result)
+        ):
+            result = [r[0] for r in result]
         return result
 
     DictionaryObject.get_inherited = patched_get_inherited
