@@ -3,13 +3,14 @@ K8S-Installer 資料模型
 
 定義所有資料結構，包含節點連線資訊、叢集配置、執行結果等。
 """
+
 from dataclasses import dataclass, field
-from typing import Optional
 from enum import Enum
 
 
 class StepStatus(Enum):
     """安裝步驟狀態"""
+
     PENDING = "pending"
     RUNNING = "running"
     SUCCESS = "success"
@@ -19,6 +20,7 @@ class StepStatus(Enum):
 @dataclass
 class NodeConnection:
     """K8S 節點的 SSH 連線資訊"""
+
     host: str
     user: str
     password: str
@@ -44,11 +46,12 @@ class NodeConnection:
 @dataclass
 class ClusterConfig:
     """K8S 叢集配置"""
+
     master_nodes: list[NodeConnection]
     worker_nodes: list[NodeConnection] = field(default_factory=list)
-    load_balancer_ip: Optional[str] = None
+    load_balancer_ip: str | None = None
     pod_network_cidr: str = "192.168.0.0/16"
-    metallb_ip_range: Optional[str] = None
+    metallb_ip_range: str | None = None
 
     def validate(self) -> list[str]:
         """驗證叢集配置，回傳錯誤訊息列表"""
@@ -60,12 +63,12 @@ class ClusterConfig:
             for i, master in enumerate(self.master_nodes):
                 m_errors = master.validate()
                 if m_errors:
-                    errors.extend([f"Master {i+1}: {e}" for e in m_errors])
+                    errors.extend([f"Master {i + 1}: {e}" for e in m_errors])
 
         for i, worker in enumerate(self.worker_nodes):
             w_errors = worker.validate()
             if w_errors:
-                errors.extend([f"Worker {i+1}: {e}" for e in w_errors])
+                errors.extend([f"Worker {i + 1}: {e}" for e in w_errors])
 
         return errors
 
@@ -89,11 +92,12 @@ class ClusterConfig:
 @dataclass
 class ExecutionResult:
     """Skill 執行結果"""
+
     success: bool
     message: str
-    output: Optional[str] = None
-    error: Optional[str] = None
-    join_command: Optional[str] = None
+    output: str | None = None
+    error: str | None = None
+    join_command: str | None = None
 
     def to_dict(self) -> dict:
         """轉換為字典格式（用於 JSON 輸出）"""
@@ -113,11 +117,12 @@ class ExecutionResult:
 @dataclass
 class InstallationStep:
     """安裝步驟狀態追蹤"""
+
     name: str
     node: str
     status: StepStatus = StepStatus.PENDING
-    output: Optional[str] = None
-    error: Optional[str] = None
+    output: str | None = None
+    error: str | None = None
 
     def mark_running(self) -> None:
         """標記為執行中"""
@@ -137,16 +142,18 @@ class InstallationStep:
 @dataclass
 class SkillParameter:
     """Skill 參數定義"""
+
     name: str
     type: str
     required: bool
     description: str
-    default: Optional[str] = None
+    default: str | None = None
 
 
 @dataclass
 class SkillDefinition:
     """Skill 元資料定義"""
+
     name: str
     description: str
     version: str

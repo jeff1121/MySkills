@@ -1,9 +1,8 @@
 """
 Command builders for remote ELK installation.
 """
-import json
-from typing import Optional
 
+import json
 
 SUPPORTED_OS = {"rhel9", "sles15", "debian12", "photon5"}
 
@@ -131,7 +130,7 @@ def build_firewall_script(
     kibana_port: int,
     logstash_port: int = 5044,
     fleet_server_port: int = 8220,
-) -> Optional[str]:
+) -> str | None:
     if os_family in {"rhel9", "sles15"}:
         return f"""set -e
 if systemctl is-active --quiet firewalld; then
@@ -160,8 +159,8 @@ def build_elasticsearch_config_script(
     http_port: int,
     elastic_major: str,
     node_mode: str,
-    seed_hosts: Optional[list[str]],
-    initial_masters: Optional[list[str]],
+    seed_hosts: list[str] | None,
+    initial_masters: list[str] | None,
 ) -> str:
     lines = [
         f"cluster.name: {cluster_name}",
@@ -177,9 +176,7 @@ def build_elasticsearch_config_script(
         if seed_hosts:
             lines.append(f"discovery.seed_hosts: {json.dumps(seed_hosts)}")
         if initial_masters:
-            lines.append(
-                f"cluster.initial_master_nodes: {json.dumps(initial_masters)}"
-            )
+            lines.append(f"cluster.initial_master_nodes: {json.dumps(initial_masters)}")
     if _parse_version_major(elastic_major) >= 8:
         lines.extend(
             [
@@ -210,16 +207,14 @@ def build_kibana_config_script(
     elasticsearch_host: str,
     elasticsearch_port: int,
     elastic_major: str,
-    elastic_password: Optional[str],
-    service_token: Optional[str],
+    elastic_password: str | None,
+    service_token: str | None,
     fleet_server_host: str,
     fleet_server_port: int,
 ) -> str:
     es_host = _resolve_local_host(elasticsearch_host)
     elastic_hosts = json.dumps([f"https://{es_host}:{elasticsearch_port}"])
-    fleet_server_hosts = json.dumps(
-        [f"https://{fleet_server_host}:{fleet_server_port}"]
-    )
+    fleet_server_hosts = json.dumps([f"https://{fleet_server_host}:{fleet_server_port}"])
     if _parse_version_major(elastic_major) >= 8:
         if not service_token:
             raise ValueError("service_token is required for Elastic 8+")
@@ -229,7 +224,7 @@ def build_kibana_config_script(
             f"server.port: {kibana_port}\n"
             f"elasticsearch.hosts: {elastic_hosts}\n"
             f"elasticsearch.serviceAccountToken: {token_value}\n"
-            "elasticsearch.ssl.certificateAuthorities: [\"/etc/kibana/certs/http_ca.crt\"]\n"
+            'elasticsearch.ssl.certificateAuthorities: ["/etc/kibana/certs/http_ca.crt"]\n'
             f"xpack.fleet.agents.fleet_server.hosts: {fleet_server_hosts}\n"
         )
     else:
@@ -240,9 +235,9 @@ def build_kibana_config_script(
             f"server.host: {json.dumps(kibana_host)}\n"
             f"server.port: {kibana_port}\n"
             f"elasticsearch.hosts: {elastic_hosts}\n"
-            "elasticsearch.username: \"elastic\"\n"
+            'elasticsearch.username: "elastic"\n'
             f"elasticsearch.password: {password_value}\n"
-            "elasticsearch.ssl.certificateAuthorities: [\"/etc/kibana/certs/http_ca.crt\"]\n"
+            'elasticsearch.ssl.certificateAuthorities: ["/etc/kibana/certs/http_ca.crt"]\n'
             f"xpack.fleet.agents.fleet_server.hosts: {fleet_server_hosts}\n"
         )
     return _build_here_doc("/etc/kibana/kibana.yml", content)
@@ -300,10 +295,10 @@ def build_logstash_pipeline_script(
         "}\n\n"
         "output {\n"
         "  elasticsearch {\n"
-        f"    hosts => [\"{elastic_url}\"]\n"
-        "    user => \"elastic\"\n"
-        "    password => \"${ES_PWD}\"\n"
-        "    ssl_certificate_authorities => [\"/etc/logstash/certs/http_ca.crt\"]\n"
+        f'    hosts => ["{elastic_url}"]\n'
+        '    user => "elastic"\n'
+        '    password => "${ES_PWD}"\n'
+        '    ssl_certificate_authorities => ["/etc/logstash/certs/http_ca.crt"]\n'
         "  }\n"
         "}\n"
     )

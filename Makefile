@@ -17,10 +17,10 @@ test: ## Run pytest across all skills
 
 validate: ## Validate all SKILL.md files have required sections
 	@echo "Validating SKILL.md files..."
-	@for dir in skills/*/; do \
+	@errors=0; for dir in skills/*/; do \
 		skill=$$(basename "$$dir"); \
 		if [ ! -f "$$dir/SKILL.md" ]; then \
-			echo "❌ $$skill: SKILL.md missing"; \
+			errors=1; echo "❌ $$skill: SKILL.md missing"; \
 		else \
 			missing=""; \
 			grep -q "^name:" "$$dir/SKILL.md" || missing="$$missing name"; \
@@ -32,9 +32,9 @@ validate: ## Validate all SKILL.md files have required sections
 			if [ -z "$$missing" ]; then \
 				echo "✅ $$skill"; \
 			else \
-				echo "⚠️  $$skill: missing sections:$$missing"; \
+				errors=1; echo "⚠️  $$skill: missing sections:$$missing"; \
 			fi; \
 		fi; \
-	done
+	done; exit $$errors
 
 check: lint format-check validate ## Run all checks (lint + format + validate)

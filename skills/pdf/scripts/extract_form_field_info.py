@@ -8,12 +8,15 @@ import argparse
 import json
 import sys
 
-from pypdf import PdfReader
-
 from common import (
-    setup_logging, validate_file_exists, validate_output_path,
-    add_common_args, add_force_arg, logger,
+    add_common_args,
+    add_force_arg,
+    logger,
+    setup_logging,
+    validate_file_exists,
+    validate_output_path,
 )
+from pypdf import PdfReader
 
 
 def get_full_annotation_field_id(annotation) -> str | None:
@@ -24,17 +27,17 @@ def get_full_annotation_field_id(annotation) -> str | None:
     """
     components = []
     while annotation:
-        field_name = annotation.get('/T')
+        field_name = annotation.get("/T")
         if field_name:
             components.append(field_name)
-        annotation = annotation.get('/Parent')
+        annotation = annotation.get("/Parent")
     return ".".join(reversed(components)) if components else None
 
 
 def make_field_dict(field, field_id: str) -> dict:
     """將 PDF 欄位物件轉為結構化字典。"""
     field_dict = {"field_id": field_id}
-    ft = field.get('/FT')
+    ft = field.get("/FT")
     if ft == "/Tx":
         field_dict["type"] = "text"
     elif ft == "/Btn":
@@ -56,10 +59,13 @@ def make_field_dict(field, field_id: str) -> dict:
     elif ft == "/Ch":
         field_dict["type"] = "choice"
         states = field.get("/_States_", [])
-        field_dict["choice_options"] = [{
-            "value": state[0],
-            "text": state[1],
-        } for state in states]
+        field_dict["choice_options"] = [
+            {
+                "value": state[0],
+                "text": state[1],
+            }
+            for state in states
+        ]
     else:
         field_dict["type"] = f"unknown ({ft})"
     return field_dict
@@ -95,12 +101,12 @@ def _process_annotations(
     radio_fields_by_id = {}
 
     for page_index, page in enumerate(reader.pages):
-        annotations = page.get('/Annots', [])
+        annotations = page.get("/Annots", [])
         for ann in annotations:
             field_id = get_full_annotation_field_id(ann)
             if field_id in field_info_by_id:
                 field_info_by_id[field_id]["page"] = page_index + 1
-                field_info_by_id[field_id]["rect"] = ann.get('/Rect')
+                field_info_by_id[field_id]["rect"] = ann.get("/Rect")
             elif field_id in possible_radio_names:
                 try:
                     # ann['/AP']['/N'] 應含兩個項目：'/Off' 與選中值
@@ -117,10 +123,12 @@ def _process_annotations(
                             "radio_options": [],
                         }
                     # 注意: macOS Preview.app 可能無法正確顯示選中的 radio button
-                    radio_fields_by_id[field_id]["radio_options"].append({
-                        "value": on_values[0],
-                        "rect": rect,
-                    })
+                    radio_fields_by_id[field_id]["radio_options"].append(
+                        {
+                            "value": on_values[0],
+                            "rect": rect,
+                        }
+                    )
 
     return radio_fields_by_id
 
@@ -137,10 +145,7 @@ def _filter_and_sort(field_info_by_id: dict, radio_fields_by_id: dict) -> list[d
 
     # 按頁碼排序，同頁內按 Y 座標（PDF 座標系翻轉）再按 X 座標
     def sort_key(f):
-        if "radio_options" in f:
-            rect = f["radio_options"][0]["rect"] or [0, 0, 0, 0]
-        else:
-            rect = f.get("rect") or [0, 0, 0, 0]
+        rect = f["radio_options"][0]["rect"] or [0, 0, 0, 0] if "radio_options" in f else f.get("rect") or [0, 0, 0, 0]
         return [f.get("page"), -rect[1], rect[0]]
 
     sorted_fields = fields_with_location + list(radio_fields_by_id.values())

@@ -1,6 +1,6 @@
 # MySkills Development Guidelines
 
-Last reconciled with the repository: 2026-11-04.
+Last reconciled with the repository: 2026-12-07.
 
 ## Project structure
 
@@ -12,12 +12,12 @@ skills/<name>/scripts/
 skills/<name>/references/
 skills/<name>/assets/              # when needed
 .github/                          # agent definitions, prompts, CI
-.specify/ and specs/               # governance and historical specifications
+.specify/                         # governance
 docs/                             # handoff, review, deployment examples
 .project-memory/config.json       # notebook binding only; generated memory stays local
 ```
 
-Read [the handoff](../../docs/HANDOFF.md) and [root Agent guidance](../../AGENTS.md) before resuming work. The 001 specification records an earlier framework design; current behavior is defined by the individual SKILL.md and scripts.
+Read [the handoff](../../docs/HANDOFF.md) and [root Agent guidance](../../AGENTS.md) before resuming work. The 001 specification in Git history records an earlier framework design; current behavior is defined by the individual SKILL.md and scripts.
 
 ## Active technologies and commands
 
@@ -32,7 +32,7 @@ ruff format --check skills/notebooklm-project-memory/scripts
 make validate
 ```
 
-Install the target skill's requirements and the development tools in an isolated environment first. Root `make test` currently has package-name collection conflicts, and full-repo lint/format has pre-existing failures. Do not report those as passing when only the new skill passes. See docs/codebase-review-2026-11-02.md for evidence and remaining issues.
+Install the target skill's requirements and the development tools in an isolated environment first. Run `make check` and `make test` for repository-wide verification.
 
 ## Current delivery
 
@@ -48,7 +48,7 @@ When writing Python scripts for a skill, follow these conventions:
 ### Error Handling
 
 - Define a base exception per skill: `class <Skill>Error(Exception)`
-- Include `error_code: str` and `remediation: str` fields (follow pa-ngfw-manager pattern)
+- Include `error_code: str` and `remediation: str` fields
 - Use specific subclasses: `AuthenticationError`, `ConnectionError`, `ValidationError`, `TimeoutError`
 - Never use bare `except Exception` — always catch specific exceptions first
 - Provide `.to_dict()` method for JSON serialization

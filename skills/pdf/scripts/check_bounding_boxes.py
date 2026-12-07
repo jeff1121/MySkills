@@ -4,15 +4,18 @@
 詳見 forms.md。
 """
 
-from dataclasses import dataclass
 import argparse
 import json
 import sys
+from dataclasses import dataclass
 from typing import IO
 
 from common import (
-    setup_logging, validate_file_exists, add_common_args, logger,
     MAX_FORM_FIELDS,
+    add_common_args,
+    logger,
+    setup_logging,
+    validate_file_exists,
 )
 
 
@@ -30,9 +33,7 @@ def get_bounding_box_messages(fields_json_stream: IO[str]) -> list[str]:
 
     form_fields = fields.get("form_fields", [])
     if len(form_fields) > MAX_FORM_FIELDS:
-        messages.append(
-            f"ERROR: form_fields 數量 ({len(form_fields)}) 超過上限 ({MAX_FORM_FIELDS})，中止檢查"
-        )
+        messages.append(f"ERROR: form_fields 數量 ({len(form_fields)}) 超過上限 ({MAX_FORM_FIELDS})，中止檢查")
         return messages
 
     messages.append(f"Read {len(form_fields)} fields")
@@ -55,22 +56,27 @@ def get_bounding_box_messages(fields_json_stream: IO[str]) -> list[str]:
             if ri.field["page_number"] == rj.field["page_number"] and rects_intersect(ri.rect, rj.rect):
                 has_error = True
                 if ri.field is rj.field:
-                    messages.append(f"FAILURE: intersection between label and entry bounding boxes for `{ri.field['description']}` ({ri.rect}, {rj.rect})")
+                    messages.append(
+                        f"FAILURE: intersection between label and entry bounding boxes for `{ri.field['description']}` ({ri.rect}, {rj.rect})"
+                    )
                 else:
-                    messages.append(f"FAILURE: intersection between {ri.rect_type} bounding box for `{ri.field['description']}` ({ri.rect}) and {rj.rect_type} bounding box for `{rj.field['description']}` ({rj.rect})")
+                    messages.append(
+                        f"FAILURE: intersection between {ri.rect_type} bounding box for `{ri.field['description']}` ({ri.rect}) and {rj.rect_type} bounding box for `{rj.field['description']}` ({rj.rect})"
+                    )
                 if len(messages) >= 20:
                     messages.append("Aborting further checks; fix bounding boxes and try again")
                     return messages
-        if ri.rect_type == "entry":
-            if "entry_text" in ri.field:
-                font_size = ri.field["entry_text"].get("font_size", 14)
-                entry_height = ri.rect[3] - ri.rect[1]
-                if entry_height < font_size:
-                    has_error = True
-                    messages.append(f"FAILURE: entry bounding box height ({entry_height}) for `{ri.field['description']}` is too short for the text content (font size: {font_size}). Increase the box height or decrease the font size.")
-                    if len(messages) >= 20:
-                        messages.append("Aborting further checks; fix bounding boxes and try again")
-                        return messages
+        if (ri.rect_type == "entry") and ("entry_text" in ri.field):
+            font_size = ri.field["entry_text"].get("font_size", 14)
+            entry_height = ri.rect[3] - ri.rect[1]
+            if entry_height < font_size:
+                has_error = True
+                messages.append(
+                    f"FAILURE: entry bounding box height ({entry_height}) for `{ri.field['description']}` is too short for the text content (font size: {font_size}). Increase the box height or decrease the font size."
+                )
+                if len(messages) >= 20:
+                    messages.append("Aborting further checks; fix bounding boxes and try again")
+                    return messages
 
     if not has_error:
         messages.append("SUCCESS: All bounding boxes are valid")

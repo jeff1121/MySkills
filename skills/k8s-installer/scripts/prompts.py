@@ -3,29 +3,29 @@
 
 使用 Click 實作互動式收集節點連線資訊。
 """
-import click
 
-from models import NodeConnection, ClusterConfig
+import click
+from models import ClusterConfig, NodeConnection
 
 
 def collect_node_info(node_name: str, default_port: int = 22) -> NodeConnection:
     """
     收集單一節點連線資訊
-    
+
     Args:
         node_name: 節點名稱（顯示用）
         default_port: 預設 SSH 連接埠
-        
+
     Returns:
         NodeConnection 物件
     """
     click.echo(f"\n📦 設定 {node_name}:")
-    
+
     host = click.prompt("  HostAddr", type=str)
     port = click.prompt("  HostPort", type=int, default=default_port)
     user = click.prompt("  HostUser", type=str)
     password = click.prompt("  HostPass", type=str, hide_input=True)
-    
+
     return NodeConnection(
         host=host.strip(),
         port=port,
@@ -40,17 +40,17 @@ def collect_cluster_nodes(
 ) -> ClusterConfig:
     """
     收集完整叢集節點資訊
-    
+
     Args:
         default_worker_count: 預設 Worker 節點數量
-        
+
     Returns:
         ClusterConfig 物件
     """
     click.echo("\n" + "=" * 50)
     click.echo("📦 K8S-Installer - Kubernetes 叢集安裝工具")
     click.echo("=" * 50)
-    
+
     # Masters
     click.echo("\n=== Master 節點設定 ===")
     master_count = click.prompt(
@@ -77,12 +77,15 @@ def collect_cluster_nodes(
 
     # Load Balancer
     click.echo("\n=== Load Balancer（選填但建議）===")
-    load_balancer_ip = click.prompt(
-        "Load Balancer IP（指向 3 個 Master 的 6443 port）",
-        type=str,
-        default="",
-        show_default=False,
-    ).strip() or None
+    load_balancer_ip = (
+        click.prompt(
+            "Load Balancer IP（指向 3 個 Master 的 6443 port）",
+            type=str,
+            default="",
+            show_default=False,
+        ).strip()
+        or None
+    )
 
     # Pod Network CIDR
     click.echo("\n=== 網路設定 ===")
@@ -94,12 +97,15 @@ def collect_cluster_nodes(
 
     # MetalLB
     click.echo("\n=== MetalLB 設定（選填）===")
-    metallb_ip_range = click.prompt(
-        "MetalLB IP 位址範圍（例如 192.168.1.200-192.168.1.250）",
-        type=str,
-        default="",
-        show_default=False,
-    ).strip() or None
+    metallb_ip_range = (
+        click.prompt(
+            "MetalLB IP 位址範圍（例如 192.168.1.200-192.168.1.250）",
+            type=str,
+            default="",
+            show_default=False,
+        ).strip()
+        or None
+    )
 
     return ClusterConfig(
         master_nodes=masters,
@@ -113,17 +119,17 @@ def collect_cluster_nodes(
 def confirm_cluster_config(config: ClusterConfig) -> bool:
     """
     顯示叢集配置摘要並確認
-    
+
     Args:
         config: ClusterConfig 物件
-        
+
     Returns:
         使用者是否確認
     """
     click.echo("\n" + "=" * 50)
     click.echo("📋 叢集配置摘要")
     click.echo("=" * 50)
-    
+
     click.echo(f"\n🧩 Masters ({len(config.master_nodes)} 個):")
     for i, master in enumerate(config.master_nodes):
         click.echo(f"   {i + 1}. {master}")
@@ -136,7 +142,7 @@ def confirm_cluster_config(config: ClusterConfig) -> bool:
     click.echo(f"🌐 Pod Network CIDR: {config.pod_network_cidr}")
     if config.metallb_ip_range:
         click.echo(f"🧱 MetalLB IP Range: {config.metallb_ip_range}")
-    
+
     click.echo("\n" + "-" * 50)
     return click.confirm("確認開始安裝？", default=False)
 
@@ -144,7 +150,7 @@ def confirm_cluster_config(config: ClusterConfig) -> bool:
 def show_progress(step_name: str, node: str, status: str = "running") -> None:
     """
     顯示安裝進度
-    
+
     Args:
         step_name: 步驟名稱
         node: 執行節點
@@ -162,7 +168,7 @@ def show_progress(step_name: str, node: str, status: str = "running") -> None:
 def show_error(message: str, suggestion: str = "") -> None:
     """
     顯示錯誤訊息
-    
+
     Args:
         message: 錯誤訊息
         suggestion: 建議動作

@@ -117,9 +117,7 @@ def _config_nat(params: dict) -> list[str]:
     dest_if = params.get("destination_interface", "outside")
     source = params.get("source", "")
     translated = params.get("translated", "")
-    return [
-        f"nat ({source_if},{dest_if}) source static {source} {translated}"
-    ]
+    return [f"nat ({source_if},{dest_if}) source static {source} {translated}"]
 
 
 def _config_route(params: dict) -> list[str]:

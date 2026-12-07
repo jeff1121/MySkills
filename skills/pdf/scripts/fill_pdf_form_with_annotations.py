@@ -8,14 +8,18 @@ bounding box 座標與文字內容，以 FreeText 註解加入 PDF。
 import argparse
 import sys
 
+from common import (
+    add_common_args,
+    add_force_arg,
+    load_json,
+    logger,
+    setup_logging,
+    validate_fields_json,
+    validate_file_exists,
+    validate_output_path,
+)
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import FreeText
-
-from common import (
-    setup_logging, validate_file_exists, validate_output_path,
-    load_json, validate_fields_json,
-    add_common_args, add_force_arg, logger,
-)
 
 
 def transform_coordinates(
@@ -79,8 +83,10 @@ def fill_pdf_form(
 
         transformed_entry_box = transform_coordinates(
             field["entry_bounding_box"],
-            image_width, image_height,
-            pdf_width, pdf_height,
+            image_width,
+            image_height,
+            pdf_width,
+            pdf_height,
         )
 
         # 跳過空白欄位

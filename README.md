@@ -2,7 +2,7 @@
 
 這是一個 AI Agent Skills 集合，可安裝到 Claude CLI、Codex CLI、Copilot CLI 等 AI 工具中使用。
 
-目前有 **12 個獨立 skills**。接續開發先讀 [交接與現況](docs/HANDOFF.md)；既有程式問題與驗證範圍見 [Codebase review](docs/codebase-review-2026-11-02.md)。
+目前有 **14 個獨立 skills**。接續開發先讀 [交接與現況](docs/HANDOFF.md)；既有程式問題與驗證範圍見 [Codebase review](docs/codebase-review-2026-11-02.md)。
 
 ## 什麼是 Skill？
 
@@ -23,7 +23,6 @@ MySkills/
 │   ├── workflows/            # GitHub Actions CI
 │   └── ISSUE_TEMPLATE/       # Issue 模板
 ├── .specify/                 # 專案治理（templates、scripts、constitution）
-├── specs/                    # 早期規格與歷史設計紀錄
 ├── docs/                     # Review、交接文件與測試部署附件
 ├── .project-memory/config.json # MySkills NotebookLM 綁定（不含憑證）
 ├── AGENTS.md                 # Agent 接手與開發指引
@@ -54,11 +53,13 @@ AI 會讀取 SKILL.md，然後：
 |-------|------|------|
 | [canvas-design](skills/canvas-design/SKILL.md) | 0.1.0 | 設計哲學驅動的視覺藝術創作（海報、資訊圖表、封面） |
 | [cisco-configer](skills/cisco-configer/SKILL.md) | 0.1.0 | 透過 SSH 連線 Cisco 網路設備（IOS/NX-OS/ASA/IOS-XR）查詢與設定 |
+| [codebase-design](skills/codebase-design/SKILL.md) | 0.1.0 | 深模組設計詞彙、介面比較與測試策略 |
+| [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md) | 0.1.0 | 以 HTML 圖解審查架構並討論改善方案 |
+| [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) | 0.1.0 | 搜尋本機 UI/UX 設計資料，產生設計系統建議 |
 | [elk-installer](skills/elk-installer/SKILL.md) | 1.1.0 | 自動化安裝 Elastic Stack（Elasticsearch、Logstash、Kibana、Fleet Server） |
 | [finmind](skills/finmind/SKILL.md) | 0.1.0 | FinMind 金融數據 AI 助手 — 透過 MCP Server 查詢台股、美股等金融資料 |
 | [k8s-installer](skills/k8s-installer/SKILL.md) | 1.1.2 | 自動化安裝 Kubernetes HA 叢集（Calico CNI + MetalLB LoadBalancer） |
 | [notebooklm-project-memory](skills/notebooklm-project-memory/SKILL.md) | 0.3.1 | 補齊既有專案歷史、保存決策與交接摘要到 NotebookLM，供跨 session／跨模型接手 |
-| [pa-ngfw-manager](skills/pa-ngfw-manager/SKILL.md) | 0.1.0 | Palo Alto 新世代防火牆管理 — 異常偵測、安全策略 CRUD、組態備份還原 |
 | [pdf](skills/pdf/SKILL.md) | 1.0.0 | PDF 處理工具集 — 表單填寫、文字提取、頁面操作、影像轉換 |
 | [pptx](skills/pptx/SKILL.md) | 1.0.0 | PowerPoint 簡報建立、編輯與分析 |
 | [video-downloader](skills/video-downloader/SKILL.md) | 0.1.0 | 下載線上影片（YouTube 等），支援格式選擇、字幕與播放清單處理 |
@@ -137,7 +138,8 @@ version: 0.1.0
 ```bash
 # 建立獨立開發環境；各 skill 的執行依賴各自安裝
 python3 -m venv .venv
-.venv/bin/python -m pip install 'ruff>=0.4' 'pytest>=8.0' 'mypy>=1.10'
+.venv/bin/python -m pip install 'ruff==0.15.2' 'skills/finmind/FinMind-McpServer[dev]' pytest-mock
+for req in skills/*/scripts/requirements.txt; do .venv/bin/python -m pip install -r "$req" || break; done
 source .venv/bin/activate
 
 # 常用命令
@@ -157,7 +159,7 @@ ruff check skills/notebooklm-project-memory/scripts
 ruff format --check skills/notebooklm-project-memory/scripts
 ```
 
-2026-11-04 驗證：新 skill **107 tests passed**，lint／format 通過，12 個 skills 的 `make validate` 顯示通過。全 repo 仍有 453 項既有 lint 問題、60 個待格式化檔案，以及兩處 pytest 套件名稱衝突；`make check`／`make test` 尚非全綠。CI 還會忽略部分測試失敗，不能單憑 CI 綠燈判定通過。`make validate` 是文字欄位檢查，不是行為測試，且其警告不一定造成非零 exit code。
+CI 分別執行 lint、格式檢查、Skill 結構驗證與 pytest。可在本機執行 `make check` 和 `make test` 重現。SKILL.md 缺少必要欄位或章節時，`make validate` 會回傳失敗。
 
 ## 授權
 

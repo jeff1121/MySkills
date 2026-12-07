@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import pytest
-
-from finmind_mcp.datasets import DATASET_MAP, find_datasets, ALL_DATASETS, CATEGORY_MAP
+from finmind_mcp.datasets import ALL_DATASETS, CATEGORY_MAP, DATASET_MAP, find_datasets
 from finmind_mcp.errors import DatasetError
 
 
@@ -50,7 +48,7 @@ class TestDatasets:
     def test_all_datasets_have_required_fields(self) -> None:
         """確認所有資料集都有必要欄位。"""
         for ds in ALL_DATASETS:
-            assert ds.name, f"資料集缺少名稱"
+            assert ds.name, "資料集缺少名稱"
             assert ds.description, f"{ds.name} 缺少描述"
             assert ds.tier, f"{ds.name} 缺少等級"
             assert ds.category, f"{ds.name} 缺少分類"

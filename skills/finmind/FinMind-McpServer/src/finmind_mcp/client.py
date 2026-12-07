@@ -31,7 +31,7 @@ class FinMindClient:
         self._settings = settings or get_settings()
         self._client: httpx.AsyncClient | None = None
 
-    async def __aenter__(self) -> "FinMindClient":
+    async def __aenter__(self) -> FinMindClient:
         """建立 HTTP 連線。"""
         headers: dict[str, str] = {}
         if self._settings.validate_token():

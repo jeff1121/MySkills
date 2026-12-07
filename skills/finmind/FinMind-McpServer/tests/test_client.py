@@ -8,7 +8,7 @@ from httpx import Response
 
 from finmind_mcp.client import FinMindClient
 from finmind_mcp.config import Settings
-from finmind_mcp.errors import AuthenticationError, RateLimitError, APIError
+from finmind_mcp.errors import APIError, AuthenticationError, RateLimitError
 
 
 @pytest.fixture
@@ -89,9 +89,7 @@ class TestFinMindClient:
             "msg": "success",
             "data": ["2330", "2317", "2454"],
         }
-        respx.get("https://api.finmindtrade.com/api/v4/datalist").mock(
-            return_value=Response(200, json=mock_response)
-        )
+        respx.get("https://api.finmindtrade.com/api/v4/datalist").mock(return_value=Response(200, json=mock_response))
 
         async with FinMindClient(settings) as client:
             result = await client.list_data_ids("TaiwanStockPrice")
