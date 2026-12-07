@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint & Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ruff
+        run: pip install "ruff==0.15.2"
+
+      - name: Ruff lint
+        run: ruff check skills/ --output-format=github
+
+      - name: Ruff format check
+        run: ruff format --check skills/
+
+  validate-skills:
+    name: Validate SKILL.md
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check SKILL.md presence and structure
+        run: make validate
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          python -m pip install -e 'skills/finmind/FinMind-McpServer[dev]' pytest-mock
+          for req in skills/*/scripts/requirements.txt; do
+            python -m pip install -r "$req"
+          done
+      - run: make test
