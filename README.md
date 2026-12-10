@@ -2,7 +2,7 @@
 
 這是一個 AI Agent Skills 集合，可安裝到 Claude CLI、Codex CLI、Copilot CLI 等 AI 工具中使用。
 
-目前有 **14 個獨立 skills**。接續開發先讀 [交接與現況](docs/HANDOFF.md)；既有程式問題與驗證範圍見 [Codebase review](docs/codebase-review-2026-11-02.md)。
+目前有 **15 個獨立 skills**。接續開發先讀 [交接與現況](docs/HANDOFF.md)；既有程式問題與驗證範圍見 [Codebase review](docs/codebase-review-2026-11-02.md)。
 
 ## 什麼是 Skill？
 
@@ -56,6 +56,7 @@ AI 會讀取 SKILL.md，然後：
 | [codebase-design](skills/codebase-design/SKILL.md) | 0.1.0 | 深模組設計詞彙、介面比較與測試策略 |
 | [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md) | 0.1.0 | 以 HTML 圖解審查架構並討論改善方案 |
 | [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) | 0.1.0 | 搜尋本機 UI/UX 設計資料，產生設計系統建議 |
+| [unslop](skills/unslop/SKILL.md) | 0.1.0 | 把 vibe coding 產出、有 AI 味的介面改造成有個性的設計（繁體中文翻譯，CC BY 4.0；不含上游 scripts） |
 | [elk-installer](skills/elk-installer/SKILL.md) | 1.1.0 | 自動化安裝 Elastic Stack（Elasticsearch、Logstash、Kibana、Fleet Server） |
 | [finmind](skills/finmind/SKILL.md) | 0.1.0 | FinMind 金融數據 AI 助手 — 透過 MCP Server 查詢台股、美股等金融資料 |
 | [k8s-installer](skills/k8s-installer/SKILL.md) | 1.1.2 | 自動化安裝 Kubernetes HA 叢集（Calico CNI + MetalLB LoadBalancer） |
@@ -164,3 +165,5 @@ CI 分別執行 lint、格式檢查、Skill 結構驗證與 pytest。可在本�
 ## 授權
 
 MIT License
+
+例外：`skills/unslop/` 為 [heydamir/unslop](https://github.com/heydamir/unslop)（上游 commit [8091f22](https://github.com/heydamir/unslop/tree/8091f22aaf303843caf45528541f746b4767e3de)）的繁體中文翻譯，原作者 Damir Sokolovsky（[@heydamir](https://x.com/heydamir)），採用 **CC BY 4.0** 授權，**不適用**上述 MIT。翻譯內容有修改（不收錄上游 `scripts/`），授權全文見 [skills/unslop/LICENSE](skills/unslop/LICENSE)。再散布或改編時須保留署名並註明修改。
